@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 120" fill="none">
+  <!-- Diamond mark -->
+  <g transform="translate(8, 8)">
+    <!-- Outer diamond -->
+    <rect x="14" y="14" width="76" height="76" rx="10" ry="10"
+          transform="rotate(45 52 52)"
+          fill="none" stroke="#C8102E" stroke-width="10"/>
+    <!-- Inner diamond -->
+    <rect x="26" y="26" width="52" height="52" rx="7" ry="7"
+          transform="rotate(45 52 52)"
+          fill="none" stroke="#C8102E" stroke-width="9"/>
+    <!-- Center square -->
+    <rect x="40" y="40" width="24" height="24" rx="4" ry="4"
+          transform="rotate(45 52 52)"
+          fill="#C8102E"/>
+  </g>
+  <!-- Text -->
+  <text x="132" y="44" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" fill="#2C2C2C" letter-spacing="1">GLOBAL</text>
+  <text x="132" y="70" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" fill="#2C2C2C" letter-spacing="1">INSTITUTE OF</text>
+  <text x="132" y="96" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" fill="#2C2C2C" letter-spacing="1">INTERNAL</text>
+  <text x="132" y="114" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="13" fill="#2C2C2C" letter-spacing="3">AUDITING</text>
+</svg>

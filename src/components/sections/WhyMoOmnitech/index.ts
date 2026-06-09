@@ -1,0 +1,1 @@
+export { WhyMoOmnitechSection } from './WhyMoOmnitechSection'

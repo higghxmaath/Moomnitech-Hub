@@ -1,0 +1,1 @@
+export { ValuePillarsSection } from './ValuePillarsSection'
