@@ -11,7 +11,8 @@
     "format:check": "prettier --check .",
     "preview": "vite preview",
     "capture:client-logos": "node scripts/capture-client-logos.mjs",
-    "capture:product-screenshots": "node scripts/capture-product-screenshots.mjs"
+    "capture:product-screenshots": "node scripts/capture-product-screenshots.mjs",
+    "capture:product-logos": "node scripts/capture-product-logos.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",

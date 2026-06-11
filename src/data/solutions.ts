@@ -1,129 +1,126 @@
-/**
- * Brochure services for Mo-Omnitech Hub (Our Services, page 11).
- * Excluded: Talent Sourcing, Professional Training & Capacity Building.
- */
-export const solutionsSection = {
-  title: 'Our Solutions',
+export const solutionsHero = {
+  badge: 'OUR SOLUTIONS',
+  title: 'Strategic services that embed standards.',
   subtext:
-    'Strategic services that strengthen governance, embed standards, and automate critical workflows.',
+    'Where products are not the right fit, our advisory team steps in, strengthening governance and automating critical workflows directly inside your organization.',
+  primaryCta: 'Start a project',
+  secondaryCta: 'Explore services',
 } as const
 
-export const SOLUTION_ROTATE_DURATION_MS = 8000
+export const solutionsMethodology = {
+  eyebrow: 'OUR METHODOLOGY',
+  title: 'Standards-led. Engineer-delivered.',
+  items: [
+    {
+      number: '01',
+      title: 'Assess first, build second',
+      body: 'We run a gap assessment before writing a single line of code or policy. No surprises mid-engagement.',
+    },
+    {
+      number: '02',
+      title: 'Findings with owners',
+      body: "Every deliverable names the person responsible for each action. Boards and auditors don't get vague recommendations.",
+    },
+    {
+      number: '03',
+      title: 'Board-ready output',
+      body: 'Dashboards, reports, and registers your board actually opens, not PDFs that collect dust.',
+    },
+  ],
+} as const
 
-export const solutions = [
+export const homeSolutions = [
   {
     id: 'it-audit',
-    title: 'IT Audit Engagement',
-    shortLabel: 'IT Audit',
+    eyebrow: 'IT AUDIT',
+    title: 'IT general controls, mapped and tested',
     description:
-      'Independent IT audit services covering IT General Controls (ITGC), application controls, cybersecurity assessments, and regulatory compliance reviews to strengthen technology governance and risk management.',
-    image: '/solutions/it-audit.jpg',
-    accent: '#00bfff',
+      'Independent IT audits across access management, change control, and infrastructure, delivered with findings your engineering team can actually action.',
+    tags: [
+      'Access & identity reviews',
+      'Change management testing',
+      'Infrastructure & cloud controls',
+    ],
+    reverse: false,
   },
   {
     id: 'iso-advisory',
-    title: 'Organizational ISO Audit & Advisory',
-    shortLabel: 'ISO Advisory',
+    eyebrow: 'ISO ADVISORY',
+    title: 'Organizational ISO audit & advisory',
     description:
-      'Internal audits, gap assessments, and implementation support across ISO standards including ISO 9001, ISO 27001, ISO 22301, ISO 42001, ISO 14001, and ISO 45001.',
-    image: '/solutions/iso-advisory.jpg',
-    accent: '#0ea5e9',
-  },
-  {
-    id: 'process-automation',
-    title: 'Business Process Automation',
-    shortLabel: 'Automation',
-    description:
-      'Design and implementation of automation solutions that streamline critical organizational workflows, including:',
-    bullets: [
-      'Staff Exit Automation',
-      'Approval Workflow Automation',
-      'Financial and Operational Process Automation',
-    ],
-    image: '/solutions/process-automation.jpg',
-    accent: '#38bdf8',
-  },
-] as const
-
-export type Solution = (typeof solutions)[number]
-
-export const solutionsHero = {
-  overline: 'Strategic Services',
-  title: 'Our Solutions',
-  titleAccent: 'Built for Governance',
-  subtext: solutionsSection.subtext,
-} as const
-
-export const solutionOutcomesSection = {
-  overline: 'Outcomes',
-  title: 'Benefits That Drive Real Impact',
-  subtext:
-    'Every engagement is designed to leave your organization stronger, more compliant, and better equipped to scale.',
-} as const
-
-export const solutionOutcomes = [
-  {
-    id: 'governance',
-    title: 'Stronger IT governance',
-    description: 'Clearer risk visibility and technology controls that leadership can trust.',
-  },
-  {
-    id: 'audit-ready',
-    title: 'Audit-ready controls',
-    description: 'ISO alignment and evidence trails that stand up to internal and external scrutiny.',
+      'Internal audits, gap assessments, and implementation support across ISO 9001, 27001, 22301, 42001, 14001, and 45001, from first gap assessment to certification.',
+    tags: ['ISO 9001, 27001, 22301', 'ISO 42001, 14001, 45001', 'Gap assessments & internal audits'],
+    reverse: true,
   },
   {
     id: 'automation',
-    title: 'Streamlined workflows',
-    description: 'Fewer manual handoffs through intelligent process automation.',
-  },
-  {
-    id: 'compliance',
-    title: 'Compliance confidence',
-    description: 'Stakeholder assurance through structured governance and repeatable standards.',
-  },
-] as const
-
-export const solutionProcessSection = {
-  overline: 'How We Work',
-  title: 'Our Engagement Process',
-  subtext: 'A structured path from first conversation to lasting results.',
-} as const
-
-export const solutionProcess = [
-  {
-    id: 'discover',
-    step: '01',
-    title: 'Discover',
-    description: 'Scope the challenge, align stakeholders, and define clear objectives.',
-  },
-  {
-    id: 'assess',
-    step: '02',
-    title: 'Assess',
-    description: 'Gap analysis, controls review, and a prioritized roadmap.',
-  },
-  {
-    id: 'deliver',
-    step: '03',
-    title: 'Deliver',
-    description: 'Implementation, audits, or automation build — executed with precision.',
-  },
-  {
-    id: 'support',
-    step: '04',
-    title: 'Support',
-    description: 'Handover, training, and continuous improvement beyond go-live.',
+    eyebrow: 'AUTOMATION',
+    title: 'Workflows that run themselves',
+    description:
+      'We map your manual processes, approvals, reporting, vendor reviews, and rebuild them as automated workflows with full audit trails.',
+    tags: ['Process mapping & redesign', 'Workflow automation', 'Reporting & dashboards'],
+    reverse: false,
   },
 ] as const
 
-export const solutionsPageCta = {
-  overline: 'Ready to Talk?',
-  title: 'Book a Consultation',
-  titleAccent: 'With Our Team',
-  subtext:
-    'Share your governance, audit, or automation goals — we will map the right solution and next steps.',
-  primaryLabel: 'Book a Consultation',
-  primaryPath: '/contact',
-  secondaryLabel: 'Chat on WhatsApp',
-} as const
+export const solutionDetails = [
+  {
+    id: 'it-audit',
+    eyebrow: 'IT AUDIT',
+    title: 'IT general controls, mapped and tested',
+    body: 'Independent IT audits across access management, change control, and infrastructure, delivered with findings your engineering team can actually action.',
+    capabilities: [
+      'Access & identity reviews',
+      'Change management testing',
+      'Infrastructure & cloud controls',
+    ],
+    engagement: {
+      label: 'TYPICAL ENGAGEMENT',
+      rows: [
+        '4–6 weeks',
+        'Deliverable: audit report + remediation roadmap',
+        'Standards: ISO 27001, SOC 2, NDPR',
+      ],
+    },
+    bg: 'bg-brand-bg' as const,
+    reverse: false,
+  },
+  {
+    id: 'iso-advisory',
+    eyebrow: 'ISO ADVISORY',
+    title: 'Organizational ISO audit & advisory',
+    body: 'Internal audits, gap assessments, and implementation support across ISO 9001, 27001, 22301, 42001, 14001, and 45001, from first gap assessment to certification.',
+    tagGroups: [
+      'ISO 9001, 27001, 22301',
+      'ISO 42001, 14001, 45001',
+      'Gap assessments & internal audits',
+    ],
+    engagement: {
+      label: 'STANDARDS COVERED',
+      rows: ['ISO 9001 / ISO 27001 / ISO 22301 / ISO 42001 / ISO 14001 / ISO 45001'],
+    },
+    bg: 'bg-brand-surface' as const,
+    reverse: true,
+  },
+  {
+    id: 'automation',
+    eyebrow: 'AUTOMATION',
+    title: 'Workflows that run themselves',
+    body: 'We map your manual processes, approvals, reporting, vendor reviews, and rebuild them as automated workflows with full audit trails.',
+    capabilities: [
+      'Process mapping & redesign',
+      'Workflow automation',
+      'Reporting & dashboards',
+    ],
+    engagement: {
+      label: 'WHAT WE AUTOMATE',
+      rows: [
+        'Approval flows / Vendor onboarding / Compliance reporting / Board pack generation',
+      ],
+    },
+    bg: 'bg-brand-bg' as const,
+    reverse: false,
+  },
+] as const
+
+export type SolutionDetail = (typeof solutionDetails)[number]

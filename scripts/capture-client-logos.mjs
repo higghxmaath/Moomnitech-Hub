@@ -6,15 +6,47 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const outDir = path.join(__dirname, '..', 'public', 'clients')
 
+// Keep in sync with src/data/clients.ts
 const targets = [
-  { id: 'agricola-afrique', url: 'https://agricolafrique.org' },
-  { id: 'gravitus', url: 'https://gravitus.org' },
-  { id: 'giia', url: 'https://giia.online' },
-  { id: 'woken-bridge', url: 'https://woknenbridge.com', fallback: true },
+  {
+    id: 'agricola-afrique',
+    url: 'https://agricolafrique.org',
+    initial: 'A',
+    monogramColor: '#1a4d2e',
+  },
+  {
+    id: 'gravitus',
+    url: 'https://gravitus.org',
+    initial: 'G',
+    monogramColor: '#0c2d50',
+  },
+  {
+    id: 'giia',
+    url: 'https://giia.online',
+    initial: 'G',
+    monogramColor: '#c8102e',
+  },
+  {
+    id: 'woken-bridge',
+    url: 'https://woknenbridge.com',
+    initial: 'W',
+    monogramColor: '#2d1b4e',
+  },
 ]
 
-async function findLogoUrl(page) {
-  return page.evaluate(() => {
+function isImageBuffer(buffer) {
+  if (!buffer || buffer.length < 12) return false
+  const h = buffer.toString('hex', 0, 12)
+  if (h.startsWith('89504e47')) return true
+  if (h.startsWith('ffd8ff')) return true
+  if (buffer.toString('ascii', 0, 3) === 'GIF') return true
+  if (h.startsWith('52494646')) return true
+  if (buffer[0] === 0 && buffer[1] === 0 && buffer[2] === 1 && buffer[3] === 0) return true
+  return false
+}
+
+async function findLogoUrl(page, baseUrl) {
+  const fromPage = await page.evaluate(() => {
     const resolveUrl = (href) => {
       if (!href) return null
       try {
@@ -42,31 +74,39 @@ async function findLogoUrl(page) {
     )
     if (headerImg?.src) return resolveUrl(headerImg.src)
 
-    const og = document.querySelector('meta[property="og:image"]')
-    if (og?.content) return resolveUrl(og.content)
-
     return null
   })
+
+  if (fromPage) return fromPage
+
+  try {
+    return new URL('/favicon.ico', baseUrl).href
+  } catch {
+    return null
+  }
 }
 
-async function downloadLogo(page, logoUrl, outPath) {
-  const response = await page.request.get(logoUrl)
+async function downloadLogo(request, logoUrl, outPath) {
+  const response = await request.get(logoUrl, { timeout: 15000 })
   if (!response.ok()) throw new Error(`Failed to download ${logoUrl}: ${response.status()}`)
+  const contentType = response.headers()['content-type'] || ''
+  if (contentType.includes('text/html')) throw new Error('HTML response')
   const buffer = await response.body()
+  if (!isImageBuffer(buffer)) throw new Error('Not an image')
   await writeFile(outPath, buffer)
 }
 
-async function generateMonogram(page, outPath, initials = 'WB') {
+async function generateMonogram(page, outPath, initial, monogramColor) {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
       <defs>
         <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" style="stop-color:#050a12"/>
-          <stop offset="100%" style="stop-color:#0c2d50"/>
+          <stop offset="100%" style="stop-color:${monogramColor}"/>
         </linearGradient>
       </defs>
-      <rect width="256" height="256" rx="48" fill="url(#bg)"/>
-      <text x="128" y="148" text-anchor="middle" font-family="Arial, sans-serif" font-size="88" font-weight="700" fill="#00bfff">${initials}</text>
+      <circle cx="128" cy="128" r="120" fill="url(#bg)"/>
+      <text x="128" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-size="120" font-weight="700" fill="#00bfff">${initial}</text>
     </svg>
   `.trim()
 
@@ -78,41 +118,48 @@ async function generateMonogram(page, outPath, initials = 'WB') {
 await mkdir(outDir, { recursive: true })
 
 const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: chromePath,
-})
+const launchOptions = { headless: true }
+try {
+  const { access } = await import('node:fs/promises')
+  await access(chromePath)
+  launchOptions.executablePath = chromePath
+} catch {
+  // Use Playwright bundled Chromium
+}
 
-for (const { id, url, fallback } of targets) {
+const browser = await chromium.launch(launchOptions)
+
+for (const { id, url, initial, monogramColor } of targets) {
   const outPath = path.join(outDir, `${id}-logo.png`)
-
-  if (fallback) {
-    const page = await browser.newPage({ viewport: { width: 256, height: 256 } })
-    await generateMonogram(page, outPath, 'WB')
-    await page.close()
-    console.log(`Generated monogram for ${id}`)
-    continue
-  }
-
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+
   try {
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 })
     await page.waitForTimeout(2000)
 
-    const logoUrl = await findLogoUrl(page)
+    const logoUrl = await findLogoUrl(page, url)
     if (!logoUrl) throw new Error(`No logo found on ${url}`)
 
-    await downloadLogo(page, logoUrl, outPath)
+    await downloadLogo(page.request, logoUrl, outPath)
     console.log(`Captured ${id} from ${logoUrl}`)
   } catch (error) {
-    console.warn(`${id}: ${error.message} — trying header screenshot fallback`)
-    const header = await page.$('header img, nav img, [class*="logo"] img')
-    if (header) {
-      await header.screenshot({ path: outPath })
-      console.log(`Screenshot fallback for ${id}`)
-    } else {
-      throw error
+    console.warn(`${id}: ${error.message}, trying header screenshot fallback`)
+
+    try {
+      const header = await page.$('header img, nav img, [class*="logo"] img')
+      if (header) {
+        await header.screenshot({ path: outPath })
+        console.log(`Screenshot fallback for ${id}`)
+        continue
+      }
+    } catch {
+      // fall through to monogram
     }
+
+    const monoPage = await browser.newPage({ viewport: { width: 256, height: 256 } })
+    await generateMonogram(monoPage, outPath, initial, monogramColor)
+    await monoPage.close()
+    console.log(`Generated monogram for ${id} (${initial})`)
   } finally {
     await page.close()
   }

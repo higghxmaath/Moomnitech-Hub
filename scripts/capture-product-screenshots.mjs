@@ -7,10 +7,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const outDir = path.join(__dirname, '..', 'public', 'products')
 
 const targets = [
-  { id: 'certifyr', url: 'https://certifyr.online' },
+  { id: 'certifyr', url: 'https://certifyr.online/' },
   { id: 'certumgrc', url: 'https://certumgrc.com' },
   { id: 'getbizbooks', url: 'https://getbizbooks.app' },
-  { id: 'lynq', url: 'https://lynq.virtualspro.com' },
+  { id: 'lynq', url: 'https://lynq.app' },
 ]
 
 await mkdir(outDir, { recursive: true })
@@ -23,7 +23,7 @@ const browser = await chromium.launch({
 
 for (const { id, url } of targets) {
   const desktopPage = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  await desktopPage.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
+  await desktopPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 })
   await desktopPage.waitForTimeout(2000)
   await desktopPage.screenshot({
     path: path.join(outDir, `${id}-desktop.png`),
@@ -36,7 +36,7 @@ for (const { id, url } of targets) {
     isMobile: true,
     hasTouch: true,
   })
-  await mobilePage.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
+  await mobilePage.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 })
   await mobilePage.waitForTimeout(2000)
   await mobilePage.screenshot({
     path: path.join(outDir, `${id}-mobile.png`),

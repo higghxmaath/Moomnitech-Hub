@@ -1,0 +1,1 @@
+export { ProductHeroCarousel } from './ProductHeroCarousel'

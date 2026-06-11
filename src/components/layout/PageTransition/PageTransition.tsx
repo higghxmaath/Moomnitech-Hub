@@ -1,23 +1,23 @@
+import { useEffect, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { pageTransition, pageTransitionConfig } from '@/lib/animations/framerVariants'
 
 export function PageTransition() {
-  const location = useLocation()
   const outlet = useOutlet()
+  const location = useLocation()
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    setVisible(false)
+    const id = requestAnimationFrame(() => setVisible(true))
+    return () => cancelAnimationFrame(id)
+  }, [location.pathname])
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        variants={pageTransition}
-        transition={pageTransitionConfig}
-      >
-        {outlet}
-      </motion.div>
-    </AnimatePresence>
+    <div
+      className="transition-opacity duration-300 ease-out"
+      style={{ opacity: visible ? 1 : 0 }}
+    >
+      {outlet}
+    </div>
   )
 }

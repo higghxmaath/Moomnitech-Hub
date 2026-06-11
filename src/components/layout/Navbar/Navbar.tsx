@@ -1,232 +1,121 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { BrandMark } from '@/components/layout/BrandMark'
-import { Button } from '@/components/ui/Button'
-import { Container } from '@/components/ui/Container'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { BrandMark } from '@/components/layout/BrandMark/BrandMark'
 import { navLinks, siteConfig } from '@/data/site'
+import { btnPrimarySm } from '@/lib/theme/buttons'
 import { cn } from '@/lib/utils/cn'
 
-function setNavbarHeight(height: number) {
-  document.documentElement.style.setProperty('--navbar-height', `${height}px`)
-}
+const navBase = 'fixed top-0 z-50 w-full h-16 transition-colors duration-200'
+const navBlur = 'bg-white/90 backdrop-blur-md'
+const navBorder = 'border-b border-gray-100'
+const linkBase =
+  'text-sm font-medium text-brand-ink/60 transition-colors duration-150 hover:text-brand-ink'
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
-  const headerRef = useRef<HTMLElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
-  const isHome = location.pathname === '/'
-  const barColor = isHome ? '#0c1929' : '#ffffff'
 
-  useLayoutEffect(() => {
-    const header = headerRef.current
-    if (!header) return
-
-    const measure = () => setNavbarHeight(header.offsetHeight)
-
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(header)
-    window.addEventListener('resize', measure, { passive: true })
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : ''
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [isOpen])
+  }, [menuOpen])
 
-  useLayoutEffect(() => {
-    const header = headerRef.current
-    if (header) setNavbarHeight(header.offsetHeight)
-  }, [isOpen])
-
-  const closeMenu = () => setIsOpen(false)
+  const resolveHref = (path: string) => {
+    if (path.startsWith('/#') && location.pathname !== '/') {
+      return path
+    }
+    if (path.startsWith('/#')) {
+      return path.replace('/', '')
+    }
+    return path
+  }
 
   return (
     <>
-      <motion.header
-        ref={headerRef}
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        className={cn(
-          'fixed inset-x-0 top-0 z-50 py-4',
-          isHome ? 'navbar-hero-light' : 'navbar-hero-blend',
-        )}
-      >
-        <Container>
-          <div className="flex items-center justify-between gap-4">
-            <BrandMark
-              variant={isHome ? 'light' : 'dark'}
-              size="sm"
-              onClick={closeMenu}
-              className="shrink-0"
-            />
+      <header className={cn(navBase, navBlur, scrolled ? navBorder : 'border-b border-transparent')}>
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6 lg:px-8">
+          <Link to="/" aria-label="Mo-Omnitech Hub home">
+            <BrandMark variant="light" />
+          </Link>
 
-            <nav
-              className="font-display hidden items-center gap-0.5 lg:flex"
-              aria-label="Main navigation"
-            >
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.path}
-                  to={link.path}
-                  end={link.path === '/'}
-                  className={({ isActive }) =>
-                    cn(
-                      'relative px-3.5 py-2 text-[0.8125rem] font-semibold uppercase tracking-[0.1em] transition-colors duration-200',
-                      isActive
-                        ? 'text-brand-sky-vivid'
-                        : isHome
-                          ? 'text-gray-600 hover:text-brand-navy'
-                          : 'text-gray-300 hover:text-white',
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      {link.label}
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-underline"
-                          className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-sky-vivid shadow-[0_0_8px_rgba(0,191,255,0.5)]"
-                        />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ))}
-            </nav>
+          <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
+            {navLinks.map((link) => (
+              <Link key={link.path} to={resolveHref(link.path)} className={linkBase}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
-            <div className="hidden lg:block">
-              <Button
-                to={siteConfig.ctaPath}
-                variant="glow"
-                size="sm"
-                className="text-xs uppercase tracking-[0.1em]"
-              >
-                {siteConfig.ctaLabel}
-              </Button>
-            </div>
-
-            <div className="flex items-center gap-2 lg:hidden">
-              <Button
-                to={siteConfig.ctaPath}
-                variant="glow"
-                size="sm"
-                className="whitespace-nowrap px-3 text-[0.6875rem] uppercase tracking-[0.08em] sm:px-4 sm:text-xs"
-                onClick={closeMenu}
-              >
-                {siteConfig.ctaLabel}
-              </Button>
-
-              <button
-                type="button"
-                className={cn(
-                  'relative z-[60] flex h-10 w-10 items-center justify-center rounded-lg ring-1 ring-brand-sky-vivid/20 transition-colors hover:ring-brand-sky-vivid/40',
-                  isHome ? 'bg-gray-100' : 'bg-brand-surface-light/80',
-                )}
-                onClick={() => setIsOpen(!isOpen)}
-                aria-label={isOpen ? 'Close menu' : 'Open menu'}
-                aria-expanded={isOpen}
-              >
-                <span className="sr-only">{isOpen ? 'Close menu' : 'Open menu'}</span>
-                <div className="flex w-5 flex-col gap-1.5">
-                  <motion.span
-                    animate={
-                      isOpen
-                        ? { rotate: 45, y: 8, backgroundColor: '#00bfff' }
-                        : { rotate: 0, y: 0, backgroundColor: barColor }
-                    }
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    className="block h-0.5 w-full rounded-full"
-                  />
-                  <motion.span
-                    animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-                    transition={{ duration: 0.2 }}
-                    style={{ backgroundColor: isOpen ? undefined : barColor }}
-                    className="block h-0.5 w-full rounded-full"
-                  />
-                  <motion.span
-                    animate={
-                      isOpen
-                        ? { rotate: -45, y: -8, backgroundColor: '#00bfff' }
-                        : { rotate: 0, y: 0, backgroundColor: barColor }
-                    }
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    className="block h-0.5 w-full rounded-full"
-                  />
-                </div>
-              </button>
-            </div>
+          <div className="hidden md:block">
+            <Link to={siteConfig.ctaPath} className={btnPrimarySm}>
+              {siteConfig.ctaLabel} ↗
+            </Link>
           </div>
-        </Container>
-      </motion.header>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-            className="fixed inset-0 top-0 z-40 flex flex-col bg-gradient-to-b from-brand-navy via-blue-950 to-brand-black lg:hidden"
-            style={{ perspective: 1000 }}
+          <button
+            type="button"
+            className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
           >
-            <div className="flex h-full flex-col px-6 pt-24 pb-8">
-              <nav className="font-display flex flex-col gap-2" aria-label="Mobile navigation">
-                {navLinks.map((link, index) => (
-                  <motion.div
-                    key={link.path}
-                    initial={{ opacity: 0, x: 24, rotateX: -8 }}
-                    animate={{ opacity: 1, x: 0, rotateX: 0 }}
-                    exit={{ opacity: 0, x: 24 }}
-                    transition={{
-                      delay: index * 0.06,
-                      type: 'spring',
-                      stiffness: 260,
-                      damping: 22,
-                    }}
-                    style={{ transformOrigin: 'top center' }}
-                  >
-                    <NavLink
-                      to={link.path}
-                      end={link.path === '/'}
-                      onClick={closeMenu}
-                      className={({ isActive }) =>
-                        cn(
-                          'block rounded-xl px-4 py-3.5 text-base font-semibold uppercase tracking-[0.08em] transition-all duration-200',
-                          isActive
-                            ? 'bg-brand-sky-vivid/15 text-brand-sky-vivid shadow-[inset_0_1px_0_rgba(0,191,255,0.2)] ring-1 ring-brand-sky-vivid/30'
-                            : 'text-gray-300 hover:bg-brand-surface-light hover:text-white hover:shadow-md',
-                        )
-                      }
-                    >
-                      {link.label}
-                    </NavLink>
-                  </motion.div>
-                ))}
-              </nav>
+            <span
+              className={cn(
+                'block h-0.5 w-5 bg-brand-ink transition-transform duration-200',
+                menuOpen && 'translate-y-[7px] rotate-45',
+              )}
+            />
+            <span
+              className={cn(
+                'block h-0.5 w-5 bg-brand-ink transition-transform duration-200',
+                menuOpen && '-translate-y-[7px] -rotate-45',
+              )}
+            />
+          </button>
+        </div>
+      </header>
 
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="font-display text-overline mt-auto pt-8 text-center font-semibold uppercase tracking-[0.2em] text-brand-sky-vivid/70"
-              >
-                {siteConfig.tagline}
-              </motion.p>
-            </div>
-          </motion.div>
+      <div
+        className={cn(
+          'fixed inset-0 z-40 bg-white transition-transform duration-300 md:hidden',
+          menuOpen ? 'translate-x-0' : 'translate-x-full',
         )}
-      </AnimatePresence>
+        aria-hidden={!menuOpen}
+      >
+        <nav className="flex h-full flex-col justify-center gap-8 px-8" aria-label="Mobile navigation">
+          {navLinks.map((link) => (
+            <Link
+              key={link.path}
+              to={resolveHref(link.path)}
+              className="font-sans text-3xl font-semibold tracking-tight text-brand-ink"
+              onClick={() => setMenuOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <Link
+            to={siteConfig.ctaPath}
+            className={cn(btnPrimarySm, 'mt-4 inline-flex w-fit')}
+            onClick={() => setMenuOpen(false)}
+          >
+            {siteConfig.ctaLabel} ↗
+          </Link>
+        </nav>
+      </div>
     </>
   )
 }

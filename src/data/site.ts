@@ -1,26 +1,31 @@
 export const siteConfig = {
   name: 'Mo-Omnitech Hub',
-  // Talent recruitment removed — tagline reflects active service lines only
-  tagline: 'Design | Develop | Automate',
-  footerTagline: 'Design, Development, Automation',
-  purpose:
-    'Empowering organizations to achieve more through innovative and value-driven technology solutions.',
+  footerDescription:
+    'Design, development & automation for organizations that build governance, finance, and digital identity systems they can stand behind.',
   location: 'Lagos, Nigeria',
   email: 'projects@moomnitech.com',
   phone: '+2349013353029',
-  phoneDisplay: '+234-9013353029',
+  phoneDisplay: '+234 901 335 3029',
   whatsapp: 'https://wa.me/2349013353029',
   website: 'https://www.moomnitech.com',
-  ctaLabel: 'Start a Project',
+  ctaLabel: 'Start a project',
   ctaPath: '/contact',
   coreValues: ['Integrity', 'Innovation', 'Excellence', 'Collaboration'],
 } as const
 
-export const navLinks = [
+export const footerQuickLinks = [
   { label: 'Home', path: '/' },
-  { label: 'Solutions', path: '/solutions' },
+  { label: 'What We Do', path: '/#what-we-do' },
   { label: 'Products', path: '/products' },
-  { label: 'About', path: '/about' },
+  { label: 'Solutions', path: '/solutions' },
+  { label: 'Why Us', path: '/#why-us' },
+] as const
+
+export const navLinks = [
+  { label: 'What We Do', path: '/#what-we-do' },
+  { label: 'Products', path: '/products' },
+  { label: 'Solutions', path: '/solutions' },
+  { label: 'Why Us', path: '/#why-us' },
   { label: 'Contact', path: '/contact' },
 ] as const
 
@@ -46,3 +51,5 @@ export const socialLinks = [
     icon: 'whatsapp' as const,
   },
 ] as const
+
+export const footerSocialLinks = socialLinks.filter((link) => link.icon !== 'whatsapp')

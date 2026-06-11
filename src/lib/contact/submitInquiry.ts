@@ -16,19 +16,12 @@ function getInquiryLabel(id: InquiryTypeId) {
 
 export function buildInquiryMailto(data: InquiryFormData) {
   const subject = encodeURIComponent(
-    `Project Inquiry: ${getInquiryLabel(data.inquiryType)} — ${data.organization}`,
+    `Project Inquiry: ${getInquiryLabel(data.inquiryType)}, ${data.organization}`,
   )
   const body = encodeURIComponent(
     `Name: ${data.name}\nOrganization: ${data.organization}\nEmail: ${data.email}\nPhone: ${data.phone || 'N/A'}\nInquiry Type: ${getInquiryLabel(data.inquiryType)}\n\n${data.message}`,
   )
   return `mailto:${siteConfig.email}?subject=${subject}&body=${body}`
-}
-
-export function buildInquiryWhatsAppUrl(data: InquiryFormData) {
-  const text = encodeURIComponent(
-    `Hi Mo-Omnitech Hub,\n\nI'm ${data.name} from ${data.organization}.\nInquiry: ${getInquiryLabel(data.inquiryType)}\n\n${data.message}\n\nEmail: ${data.email}${data.phone ? `\nPhone: ${data.phone}` : ''}`,
-  )
-  return `${siteConfig.whatsapp}?text=${text}`
 }
 
 export async function submitInquiry(data: InquiryFormData): Promise<{ ok: boolean; usedFallback: boolean }> {

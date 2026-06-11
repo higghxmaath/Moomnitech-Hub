@@ -1,58 +1,67 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { Container } from '@/components/ui/Container'
+import { Link } from 'react-router-dom'
 import { solutionsHero } from '@/data/solutions'
-import { defaultTransition } from '@/lib/animations/framerVariants'
+import { siteConfig } from '@/data/site'
+import { Badge } from '@/components/ui/Badge/Badge'
+import { SolutionHeroHub } from '@/components/ui/SolutionHeroHub'
+import { useReveal } from '@/hooks/useReveal'
+import { btnPrimary, btnSecondary } from '@/lib/theme/buttons'
+import { lightSection } from '@/lib/theme/sectionTheme'
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+function SparkleIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5L12 2z" />
+    </svg>
   )
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setReduced(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-
-  return reduced
 }
 
 export function SolutionsPageHero() {
-  const reducedMotion = usePrefersReducedMotion()
+  const { ref: leftRef, className: leftReveal } = useReveal()
+  const { ref: rightRef, className: rightReveal } = useReveal({ delay: 100 })
 
   return (
-    <section className="home-section-dark relative overflow-hidden page-hero-padding">
-      <div className="pointer-events-none absolute inset-0 hero-glow opacity-50" />
-      <div className="solutions-hero-mesh pointer-events-none absolute inset-0" aria-hidden />
-      <div className="pointer-events-none absolute top-0 left-1/4 h-80 w-80 rounded-full bg-brand-sky-vivid/12 blur-3xl" />
-      <div className="pointer-events-none absolute right-1/4 bottom-0 h-72 w-72 rounded-full bg-brand-sky-vivid/8 blur-3xl" />
-      <div className="hero-film-grain pointer-events-none absolute inset-0" aria-hidden />
+    <section className="hero-section relative overflow-hidden pt-16">
+      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
+      <div className="hero-fade-left pointer-events-none absolute inset-0" aria-hidden />
+      <div className="hero-fade-right pointer-events-none absolute inset-0" aria-hidden />
 
-      <Container className="relative">
-        <motion.div
-          className="mx-auto max-w-3xl text-center"
-          initial={reducedMotion ? false : { opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={defaultTransition}
-        >
-          <span className="font-display text-overline mb-5 block font-semibold uppercase tracking-[0.25em] text-brand-sky-vivid">
-            {solutionsHero.overline}
-          </span>
-          <h1 className="font-display text-display-lg mb-3 font-bold text-white md:text-display-xl">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-6 pb-10 pt-8 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pb-12 lg:pt-10">
+        <div ref={leftRef as React.RefObject<HTMLDivElement>} className={leftReveal}>
+          <Badge variant="warm">
+            <SparkleIcon />
+            {solutionsHero.badge}
+          </Badge>
+
+          <h1
+            className={`mt-5 max-w-xl text-[2rem] font-semibold leading-[1.08] tracking-tight sm:text-4xl lg:text-[2.75rem] xl:text-5xl ${lightSection.heading}`}
+          >
             {solutionsHero.title}
           </h1>
-          <p className="font-display hero-headline-accent mb-6 text-heading-md font-bold md:text-heading-lg">
-            {solutionsHero.titleAccent}
-          </p>
-          <p className="text-body-lg mx-auto max-w-2xl leading-relaxed text-gray-300">
+
+          <p className={`mt-4 max-w-md text-sm leading-relaxed lg:text-[15px] ${lightSection.muted}`}>
             {solutionsHero.subtext}
           </p>
-        </motion.div>
-      </Container>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to={siteConfig.ctaPath} className={btnPrimary}>
+              {solutionsHero.primaryCta} →
+            </Link>
+            <a href="#it-audit" className={btnSecondary}>
+              {solutionsHero.secondaryCta}
+            </a>
+          </div>
+        </div>
+
+        <div
+          ref={rightRef as React.RefObject<HTMLDivElement>}
+          className={`relative flex items-center justify-center lg:justify-end ${rightReveal}`}
+        >
+          <div className="hero-mockup-fade absolute -right-6 bottom-0 top-4 w-[110%] rounded-3xl lg:-right-10" aria-hidden />
+          <div className="relative w-full max-w-md translate-y-6 lg:translate-y-10">
+            <SolutionHeroHub />
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

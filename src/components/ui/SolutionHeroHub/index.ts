@@ -1,0 +1,1 @@
+export { SolutionHeroHub } from './SolutionHeroHub'

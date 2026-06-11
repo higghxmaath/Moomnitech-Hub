@@ -53,11 +53,19 @@ Copy `.env.example` to `.env` for local development.
 
 ## Regenerating public assets
 
-Requires Google Chrome and network access:
+Requires Google Chrome and network access. A fresh clone needs these assets before images render.
 
 ```bash
 npm run capture:product-screenshots
+npm run capture:product-logos
 npm run capture:client-logos
 ```
 
-Stock photos for About and Solutions live in `public/about/` and `public/solutions/`.
+Expected `public/` layout after generation:
+
+| Path | Source |
+|------|--------|
+| `public/favicon.png` | Add manually |
+| `public/brand/moomnitech-mark.png` | Add manually |
+| `public/products/*.png` | `capture:product-screenshots`, `capture:product-logos` |
+| `public/clients/*-logo.png` | `capture:client-logos` |
